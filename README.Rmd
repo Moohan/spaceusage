@@ -1,19 +1,8 @@
 ---
-output:
-  github_document
+output: github_document
 ---
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
-
-```{r, include = FALSE}
-knitr::opts_chunk$set(
-  collapse = TRUE,
-  eval = FALSE,
-  comment = "#>",
-  fig.path = "man/figures/README-",
-  out.width = "100%"
-)
-```
 
 # spaceusage
 
@@ -21,40 +10,28 @@ knitr::opts_chunk$set(
 [![R-CMD-check](https://github.com/Moohan/spaceusage/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/Moohan/spaceusage/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
-Space usage was intended to get and plot drive usage. As a side affect it can
-also get the full names of users with a given group membership.
-
-See [the documentation](https://moohan.github.io/spaceusage/).
+Report on disk usage on the Public Health Scotland Linux network. The package scans a named folder beneath `/conf`, summarises where the space is used, and can query group membership through the host's `getent` command. These functions depend on the host's mounts, directory records and your access permissions.
 
 ## Installation
 
-You can install this package from GitHub with using {`remotes`} or {`pak`}
+Install the development version from GitHub:
 
-``` r
-install.packages("pak")
-pak::pak("Moohan/spaceusage")
+```r
+# install.packages("remotes")
+remotes::install_github("Moohan/spaceusage")
 ```
 
-## Analysing space usage
+## Example
 
-Get usage data for a given drive.
+On the PHS host, substitute a folder beneath `/conf` that you can access:
 
-``` r
+```r
 library(spaceusage)
 
-hscdiip_usage <- get_usage("hsdiip")
+usage <- get_usage("example-drive")
+plot_usage(usage)
 ```
 
-Plot the usage.
+To look up users in a group, run `get_group_membership("example-group")` with the actual group name. Results can include filenames and staff names; check who can see the output before sharing it.
 
-``` r
-plot_usage(hscdiip_usage)
-```
-
-## Checking on users in certain groups
-
-Who has access to a certain group.
-
-``` r
-get_group_membership("hscdiip")
-```
+See the [function reference](https://moohan.github.io/spaceusage/) and the [MIT licence](LICENSE.md).
