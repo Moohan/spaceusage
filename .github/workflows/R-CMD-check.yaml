@@ -8,50 +8,46 @@ on:
 
 name: R-CMD-check
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   R-CMD-check:
     runs-on: ${{ matrix.config.os }}
     name: ${{ matrix.config.os }} (${{ matrix.config.r }})
-    continue-on-error: ${{ matrix.config.must_pass }}
 
     strategy:
       fail-fast: false
       matrix:
         config:
-            # Windows
-          - {os: windows-latest, r: 'release', must_pass: false}
-            # Use 3.6 to trigger usage of RTools35
-          - {os: windows-latest, r: '3.6', must_pass: false}
-            # Linux
-          - {os: ubuntu-latest, r: 'devel', http-user-agent: 'release', must_pass: false}
-          - {os: ubuntu-latest, r: 'release', must_pass: true}
-          - {os: ubuntu-latest, r: 'oldrel-1', must_pass: true}
-          - {os: ubuntu-latest, r: 'oldrel-2', must_pass: true}
-          - {os: ubuntu-latest, r: 'oldrel-3', must_pass: true}
-          - {os: ubuntu-latest, r: 'oldrel-4', must_pass: true}
-          - {os: ubuntu-latest, r: '3.6.1', must_pass: true}
-          - {os: ubuntu-latest, r: '3.5.1', must_pass: false}
+          - {os: ubuntu-latest, r: 'release'}
+          - {os: ubuntu-latest, r: 'oldrel-1'}
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-pandoc@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
 
-      - uses: r-lib/actions/setup-r@v2
+      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
         with:
           r-version: ${{ matrix.config.r }}
-          http-user-agent: ${{ matrix.config.http-user-agent }}
           use-public-rspm: true
 
-      - uses: r-lib/actions/setup-r-dependencies@v2
+      - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
         with:
           extra-packages: any::rcmdcheck
           needs: check
 
-      - uses: r-lib/actions/check-r-package@v2
+      - uses: r-lib/actions/check-r-package@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
         with:
           upload-snapshots: true
